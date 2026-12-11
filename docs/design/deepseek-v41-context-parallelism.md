@@ -6,8 +6,9 @@ DeepSeek V4.1 separates three independent responsibilities:
 - KV parallelism (KVP) partitions persistent global KV and indexer K pages.
 - Decode context parallelism (DCP) computes decode attention over those pages.
 
-All three groups are subgroups of attention tensor parallelism (TP); these
-modes do not add devices.
+In a single-node request all three groups are subgroups of attention tensor
+parallelism (TP). With MQCP, query and KV ownership may span the full request
+replica while weight TP stays node-local; these modes do not add devices.
 
 ## Query computation
 
@@ -117,7 +118,9 @@ For V4.1 aggregated KVP+DCP, select the backend and matching sizes:
 --decode-context-parallel-size 8
 ```
 
-KVP may be any supported divisor of attention TP. Shared launch validation
+KVP may be any supported divisor of attention TP. With MQCP, the supported
+choices are 1 or the full global query width; weight TP stays node-local.
+See [MQCP](mqcp.md). Shared launch validation
 requires matching KVP/DCP sizes for aggregated and PD decode engines, and
 separate prefill/decode rounds for aggregated DCP. QCP can be enabled with
 either replicated or sharded KV. The following V4.1-specific restrictions

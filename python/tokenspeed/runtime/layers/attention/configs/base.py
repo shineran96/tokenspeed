@@ -422,9 +422,9 @@ def model_wide_kwargs(
         kvp_size=1 if draft_history_unsharded else attn_mapping.kvp_size,
         kvp_rank=0 if draft_history_unsharded else attn_mapping.kvp_rank,
         kvp_group=(0,) if draft_history_unsharded else attn_mapping.kvp_group,
-        qcp_size=1 if draft_unsharded else attn_mapping.qcp_size,
-        qcp_rank=0 if draft_unsharded else attn_mapping.qcp_rank,
-        qcp_group=(0,) if draft_unsharded else attn_mapping.qcp_group,
+        qcp_size=1 if draft_unsharded else attn_mapping.query_size,
+        qcp_rank=0 if draft_unsharded else attn_mapping.query_rank,
+        qcp_group=(0,) if draft_unsharded else attn_mapping.query_group,
         attn_tp_rank=attn_mapping.tp_rank,
         attn_tp_group=attn_mapping.tp_group,
     )

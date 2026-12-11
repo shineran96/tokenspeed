@@ -578,6 +578,8 @@ class ModelExecutorConfig:
             if server_args.speculative_algorithm
             else 1
         )
+        if server_args.mapping.mqcp_size > 1 and model_config.hf_config.model_type != "deepseek_v41":
+            raise ValueError("MQCP currently supports DeepSeek V4.1 prefill only")
         rope_parameters = get_rope_parameters(model_config.hf_text_config)
         model_is_mrope = bool(rope_parameters and "mrope_section" in rope_parameters)
 
@@ -633,8 +635,8 @@ class ModelExecutorConfig:
             full_vocab_top_k=server_args.full_vocab_top_k,
             input_logprob_chunk_tokens=server_args.input_logprob_chunk_tokens,
             decode_only_attention=server_args.disaggregation_mode == "decode",
-            query_shard_size=server_args.mapping.attn.qcp_size,
-            query_shard_rank=server_args.mapping.attn.qcp_rank,
+            query_shard_size=server_args.mapping.attn.query_size,
+            query_shard_rank=server_args.mapping.attn.query_rank,
             enable_memory_saver=server_args.enable_memory_saver,
             acl_graph_memory_policy=server_args.acl_graph_memory_policy,
             data_parallel_size=server_args.mapping.attn.dp_size,
